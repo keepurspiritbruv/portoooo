@@ -10,7 +10,7 @@ The app is a Vite, React, TypeScript, and Tailwind CSS 4 portfolio with Framer M
 
 ## Experience
 
-The page uses a near-black background, restrained blue accent gradient, Inter body text, and italic Instrument Serif display text. A centered pill navbar links to Home, Work, Experience, Skills, and the existing résumé, with a contact CTA. The loading screen counts from 000 to 100 and exits automatically; the hero reveals the owner's name, real biography, role, résumé link, and contact CTA over a muted HLS video with dark fallback styling.
+Replace the current warm notebook palette with the reference's near-black background, restrained blue accent gradient, Inter body text, and italic Instrument Serif display text. Keep the existing SwarmReveal animation and wrappers, but adapt their canvas colors to the dark theme. A centered pill navbar links to Home, Work, Experience, Skills, and the existing résumé, with a contact CTA. The loading screen counts from 000 to 100 and exits automatically; the hero reveals the owner's name, real biography, role, résumé link, and contact CTA over a muted HLS video with dark fallback styling.
 
 The main content maps to existing data:
 
