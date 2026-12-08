@@ -1,25 +1,22 @@
-import PageTransition from '../components/PageTransition'
 import Hero from '../components/Hero'
 import About from '../components/About'
 import Experience from '../components/Experience'
 import Projects from '../components/Projects'
 import Skills from '../components/Skills'
+import Explorations from '../components/Explorations'
 import Contact from '../components/Contact'
 
-interface HomePageProps {
-  introComplete: boolean
-}
-
-const HomePage = ({ introComplete }: HomePageProps) => {
+const HomePage = () => {
   return (
-    <PageTransition>
-      <Hero introComplete={introComplete} />
+    <>
+      <Hero />
       <About />
       <Experience />
       <Projects />
       <Skills />
+      <Explorations />
       <Contact />
-    </PageTransition>
+    </>
   )
 }
 

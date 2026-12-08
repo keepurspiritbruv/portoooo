@@ -1,36 +1,34 @@
-import { useState, useCallback } from 'react'
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
-import { motion } from 'framer-motion'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
-import LoadingScreen from './components/LoadingScreen'
+import HoverCursor from './components/HoverCursor'
 import HomePage from './pages/HomePage'
+import { MotionSettingsProvider, useMotionSettings } from './hooks/useMotionSettings'
 
-function App() {
-  const [introComplete, setIntroComplete] = useState(false)
+const PortfolioScene = lazy(() => import('./components/spatial/PortfolioScene'))
 
-  const handleIntroComplete = useCallback(() => {
-    setIntroComplete(true)
-  }, [])
-
+function Portfolio() {
+  const { paused, reducedMotion } = useMotionSettings()
   return (
-    <div className="notebook-shell font-sans text-ink">
-      <LoadingScreen onComplete={handleIntroComplete} />
-
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={introComplete ? { opacity: 1 } : {}}
-        transition={{ duration: 0.1 }}
-      >
-        <Navbar introComplete={introComplete} />
+    <div className="portfolio-shell">
+      <a className="skip-link" href="#main-content">Skip to content</a>
+      <Suspense fallback={null}>
+        <PortfolioScene paused={paused} reducedMotion={reducedMotion} />
+      </Suspense>
+      <Navbar />
+      <main id="main-content" className="portfolio-page">
         <Routes>
-          <Route path="/" element={<HomePage introComplete={introComplete} />} />
+          <Route path="/" element={<HomePage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-        <Footer />
-      </motion.div>
+      </main>
+      <Footer />
+      <HoverCursor />
     </div>
   )
 }
 
-export default App
+export default function App() {
+  return <MotionSettingsProvider><Portfolio /></MotionSettingsProvider>
+}

@@ -1,162 +1,43 @@
-/* Hallmark · pre-emit critique: P5 H5 E4 S5 R4 V5 · macrostructure: Portfolio Index · tone: playful precision · anchor hue: warm yellow · studied: yes · source: Stitch screen */
 @import "../tokens.css";
 @import "tailwindcss";
+
+@font-face {
+  font-family: 'Google Sans Flex';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/google-sans-flex-latin.woff2') format('woff2');
+}
 
 @theme {
   --font-sans: var(--type-body);
   --font-display: var(--type-display);
-  --font-serif: var(--type-editorial);
-  --font-hand: var(--type-handwritten);
   --font-mono: var(--type-code);
-  --font-pixel: var(--type-wordmark);
-  --color-surface: var(--paper);
-  --color-surface-card: var(--paper-raised);
-  --color-paper: var(--paper);
-  --color-paper-raised: var(--paper-raised);
-  --color-paper-shadow: var(--paper-shadow);
-  --color-ink: var(--ink);
-  --color-ink-muted: var(--ink-muted);
-  --color-ink-faint: var(--ink-soft);
-  --color-accent: var(--yellow);
-  --color-yellow: var(--yellow);
-  --color-rule: var(--rule);
-  --color-rule-strong: var(--rule-strong);
-  --color-blue: var(--blue);
-  --color-green: var(--green);
-  --color-pink: var(--pink);
-  --color-orange: var(--orange);
-  --shadow-ink: var(--ink-shadow);
-  --ease-out: var(--motion-out);
-  --ease-in-out: var(--motion-in-out);
+  --color-bg: var(--portfolio-bg);
+  --color-surface: var(--portfolio-surface);
+  --color-text-primary: var(--portfolio-ink);
+  --color-muted: var(--portfolio-muted);
+  --color-stroke: var(--portfolio-border);
+  --color-accent: var(--portfolio-blue);
+  --color-ink: var(--portfolio-ink);
 }
 
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
-  overflow-x: clip;
-}
-
-body {
-  min-width: 320px;
-  background-color: var(--paper);
-  background-image: linear-gradient(to bottom, color-mix(in oklch, var(--rule) 68%, transparent) 1px, transparent 1px);
-  background-size: 100% 2rem;
-  color: var(--ink);
-  font-family: var(--type-body);
-  overflow-x: clip;
-}
-
-::selection {
-  background-color: color-mix(in oklch, var(--yellow) 65%, white);
-  color: var(--ink);
-}
-
-.notebook-shell {
-  width: min(100% - 2rem, 80rem);
-  min-height: 100vh;
-  margin: clamp(0.5rem, 2.2vw, 1.5rem) auto;
-  overflow: clip;
-  background-color: var(--paper);
-  background-image: linear-gradient(to bottom, color-mix(in oklch, var(--rule) 72%, transparent) 1px, transparent 1px);
-  background-size: 100% 2rem;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-feature);
-  box-shadow: 0 1.125rem 3.75rem -1.875rem oklch(25% 0.02 80 / 24%);
-}
-
-.notebook-shell::before {
-  content: '';
-  display: block;
-  height: 0.25rem;
-  background: linear-gradient(90deg, var(--pink) 0 34%, var(--yellow) 34% 67%, var(--green) 67%);
-}
-
-.notebook-section {
-  position: relative;
-  border-top: 1px solid color-mix(in oklch, var(--rule-strong) 54%, transparent);
-}
-
-.notebook-card {
-  background: color-mix(in oklch, var(--paper-raised) 94%, transparent);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-}
-
-.notebook-card.note-yellow { background: color-mix(in oklch, var(--yellow) 24%, var(--paper-raised)); }
-.notebook-card.note-mint { background: color-mix(in oklch, var(--green) 13%, var(--paper-raised)); }
-.notebook-card.note-pink { background: color-mix(in oklch, var(--pink) 12%, var(--paper-raised)); }
-.notebook-card.note-blue { background: color-mix(in oklch, var(--blue) 10%, var(--paper-raised)); }
-
-.note-label {
-  display: inline-flex;
-  align-items: center;
-  width: fit-content;
-  padding: var(--space-3xs) var(--space-2xs);
-  border-radius: var(--radius-note);
-  background: var(--yellow);
-  color: var(--ink);
-  font-family: var(--type-code);
-  font-size: 0.625rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.hand-note { font-family: var(--type-handwritten); font-style: italic; }
-.pixel-wordmark { font-family: var(--type-wordmark); letter-spacing: 0.02em; line-height: 1.35; }
-.nav-paper { background: color-mix(in oklch, var(--paper) 94%, transparent); backdrop-filter: blur(12px); }
-
-.project-showcase {
-  color: var(--paper-raised);
-  background: var(--ink);
-  border: 1px solid color-mix(in oklch, var(--paper-raised) 15%, transparent);
-  border-radius: var(--radius-feature);
-  box-shadow: 0 1.25rem 2.5rem -1.25rem oklch(18.2% 0.003 264 / 45%);
-}
-
-.project-tab-list { scrollbar-width: thin; scrollbar-color: color-mix(in oklch, var(--yellow) 58%, var(--ink)) transparent; }
-.project-tab[aria-pressed='true'] { color: var(--ink); background: var(--yellow); border-color: var(--yellow); }
-
-.timeline-list { position: relative; }
-.timeline-list::before {
-  position: absolute;
-  content: '';
-  inset-block: 1rem 1.5rem;
-  inset-inline-start: 0.7rem;
-  width: 1px;
-  background: var(--rule-strong);
-}
-.timeline-marker {
-  position: relative;
-  z-index: 1;
-  flex: none;
-  width: 0.875rem;
-  height: 0.875rem;
-  margin: 0.25rem 0 0 0.25rem;
-  border: 2px solid var(--paper);
-  border-radius: 50%;
-  background: var(--green);
-  box-shadow: 0 0 0 1px var(--rule-strong);
-}
-
-a:focus-visible,
-button:focus-visible { outline: 3px solid var(--focus); outline-offset: 0.1875rem; }
-
-/* Slop review: no gradient text, generic card grid, nested cards, or fake chrome.
-   Responsive overflow clipped at page edges; motion has reduced-motion fallback.
-   Contrast reviewed for paper/ink and showcase surfaces. */
-
-@media (max-width: 640px) {
-  .notebook-shell { width: 100%; margin: 0; border-radius: 0; border-inline: 0; }
-}
-
+html { color-scheme: light; scroll-behavior: smooth; scroll-padding-top: 100px; overflow-x: clip; }
+body { margin: 0; min-width: 320px; background: var(--portfolio-bg); color: var(--portfolio-ink); font-family: var(--type-body); font-weight: 400; line-height: 1.65; overflow-x: clip; }
+button, input { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+a { color: inherit; }
+::selection { background: #DFE9FB; color: var(--portfolio-ink); }
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--focus); outline-offset: 5px; }
+.portfolio-shell { position: relative; isolation: isolate; min-height: 100svh; }
+.portfolio-page { position: relative; }
+.portfolio-scene { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+.portfolio-scene canvas { width: 100%; height: 100%; display: block; }
+.skip-link { position: fixed; top: -100px; left: 16px; z-index: 100; padding: 12px 20px; border-radius: 8px; background: white; color: var(--portfolio-blue); }
+.skip-link:focus { top: 16px; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-  }
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }

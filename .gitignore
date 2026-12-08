@@ -8,11 +8,16 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
+__pycache__/
 dist
 dist-ssr
 *.local
 .worktrees/
 /cv/
+
+# Large character source assets
+/char-murguy/
+/murguy-char/
 
 # Editor directories and files
 .vscode/*

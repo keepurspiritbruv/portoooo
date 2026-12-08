@@ -1,71 +1,91 @@
-import { motion } from 'framer-motion'
-import { Mail, MapPin, ArrowUpRight, Phone } from 'lucide-react'
-import useScrollReveal from '../hooks/useScrollReveal'
+import { profile } from '../data/profile'
+import { ArrowUpRight } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { useMotionSettings } from '../hooks/useMotionSettings'
 
 const Contact = () => {
-  const { ref, isInView, variants } = useScrollReveal()
+  const { paused, reducedMotion } = useMotionSettings()
+  const [waving, setWaving] = useState(false)
+  const greetingTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    const onWaveState = (event: Event) => {
+      setWaving((event as CustomEvent<{ waving: boolean }>).detail.waving)
+    }
+    window.addEventListener('portfolio:wave-state', onWaveState)
+    return () => {
+      window.removeEventListener('portfolio:wave-state', onWaveState)
+      if (greetingTimer.current !== null) clearTimeout(greetingTimer.current)
+    }
+  }, [])
+
+  function wave() {
+    const scene = document.querySelector('[data-scene-slot="contact"]')?.getBoundingClientRect()
+    if (reducedMotion || !scene || scene.bottom <= 0 || scene.top >= innerHeight) {
+      setWaving(true)
+      greetingTimer.current = setTimeout(() => setWaving(false), 2000)
+    } else {
+      window.dispatchEvent(new Event('portfolio:wave'))
+    }
+  }
 
   return (
-    <section id="contact" className="notebook-section relative overflow-hidden px-5 py-20 sm:px-10 md:px-14 md:py-28">
-      <div className="mx-auto max-w-6xl">
-        <motion.div
-          ref={ref}
-          initial="hidden"
-          animate={isInView ? 'visible' : 'hidden'}
-          variants={variants}
-          className="notebook-card relative mx-auto max-w-5xl border border-ink bg-paper-raised p-6 shadow-ink sm:p-10 md:p-12"
-        >
-          <span className="pointer-events-none absolute -right-2 -top-3 rotate-3 border border-pink/25 bg-pink/10 px-3 py-1 font-mono text-[8px] font-bold uppercase tracking-wider text-pink">Contact</span>
-          <p className="hand-note mb-3 text-2xl text-orange">Say hello!</p>
-          <h2 className="mb-6 max-w-2xl font-display text-[clamp(2rem,5vw,3.75rem)] font-extrabold leading-[1.02] tracking-[-0.045em] text-ink">
-            Have a project in mind or just want to chat?
-          </h2>
-          <p className="mb-8 max-w-xl text-sm leading-relaxed text-ink-muted">
-            I’m a full-stack software developer and Gadjah Mada University graduate based in Bantul, Yogyakarta. Reach me by email or phone.
+    <section id="contact" className="portfolio-contact">
+      <div className="contact-layout portfolio-container">
+        <div className="contact-copy">
+          <h2>Say hello</h2>
+          <p>
+            Have a project in mind, an opportunity to share, or just want to say hello? I’d love to
+            hear from you.
           </p>
-
-          <div className="mb-8 flex flex-col items-start gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-6">
+          <a className="contact-email" href={profile.emailHref} data-cursor="circle-black">
+            {profile.email} <ArrowUpRight size={20} aria-hidden="true" />
+          </a>
+          <a className="portfolio-text-link" href={profile.phoneHref} data-cursor="circle-black">
+            {profile.phone}
+          </a>
+          <p className="contact-location">
+            {profile.location}, {profile.country}
+          </p>
+          <div className="portfolio-actions">
             <a
-              href="mailto:dhimasnurhanindya@gmail.com?subject=Job%20Opportunity"
-              className="group flex items-center gap-3 text-ink-muted transition-colors hover:text-orange"
-            >
-              <div className="flex h-10 w-10 items-center justify-center rounded-full border border-rule-strong bg-paper-raised transition-colors group-hover:border-orange">
-                <Mail size={14} />
-              </div>
-              <span className="break-all text-sm">dhimasnurhanindya@gmail.com</span>
-            </a>
-
-            <a href="tel:+6282329414146" className="group flex items-center gap-3 text-ink-muted transition-colors hover:text-orange">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full border border-rule-strong bg-paper-raised transition-colors group-hover:border-orange"><Phone size={14} /></div>
-              <span className="text-sm">+62 823-2941-4146</span>
-            </a>
-
-            <div className="flex items-center gap-3 text-ink-muted">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full border border-rule-strong bg-paper-raised">
-                <MapPin size={14} />
-              </div>
-              <span className="text-sm">Bantul, Yogyakarta</span>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-3">
-            <a
-              href="mailto:dhimasnurhanindya@gmail.com?subject=Job%20Opportunity"
-              className="group inline-flex items-center gap-2 rounded-sm bg-ink px-5 py-3 font-mono text-[10px] font-bold uppercase tracking-wide text-paper-raised transition-colors hover:bg-blue"
-            >
-              Say Hello
-              <ArrowUpRight size={14} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </a>
-            <a
-              href="https://drive.google.com/file/d/1kEbVDZZm2MgPlyxIxktmJQ1Jxf7YBYE2/view?usp=sharing"
+              className="portfolio-text-link"
+              href={profile.linkedinUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-sm border border-rule-strong bg-paper-raised px-5 py-3 font-mono text-[10px] font-bold uppercase tracking-wide text-ink transition-colors hover:border-yellow hover:bg-yellow"
+              data-cursor="arrow-external"
             >
-              My CV <ArrowUpRight size={14} />
+              LinkedIn <ArrowUpRight size={17} aria-hidden="true" />
+            </a>
+            <a
+              className="portfolio-text-link"
+              href={profile.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-cursor="arrow-external"
+            >
+              GitHub <ArrowUpRight size={17} aria-hidden="true" />
+            </a>
+            <a
+              className="portfolio-text-link"
+              href={profile.cvUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-cursor="arrow-external"
+            >
+              My CV <ArrowUpRight size={17} aria-hidden="true" />
             </a>
           </div>
-        </motion.div>
+          <div className="contact-greeting">
+            <button className="portfolio-button" type="button" onClick={wave} disabled={paused || waving}>
+              {waving ? 'Hello!' : 'Wave'}
+            </button>
+            <span role="status">{waving ? 'Hello! Thanks for visiting.' : ''}</span>
+          </div>
+        </div>
+        <div className="contact-character">
+          <div data-scene-slot="contact" aria-hidden="true" />
+        </div>
       </div>
     </section>
   )

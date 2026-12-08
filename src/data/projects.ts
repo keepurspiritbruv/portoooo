@@ -7,10 +7,13 @@ import banjarasriIG from '../assets/ssig.png'
 import ptPupuk from '../assets/ptpupuk.png'
 import dashboardcp from '../assets/DashboardD04.png'
 import kurbanImg from '../assets/kurban-207.jpg'
+import japanTripImg from '../assets/japan-trip.webp'
 import hariIbuImg from '../assets/DSC01975.png'
 import nglolangImg from '../assets/DSC04629-170.jpg'
 import lembahImg from '../assets/DSC04752-72.jpg'
 import kknImg from '../assets/kkn-video.png'
+import miniweatherImg from '../assets/miniweather-dashboard.webp'
+import coastalWarningImg from '../assets/coastal-early-warning.webp'
 
 export const projects: Project[] = [
   {
@@ -21,7 +24,8 @@ export const projects: Project[] = [
       'Contributed to a four-service platform combining sensor monitoring, interactive dashboards, backend APIs, and LSTM-based rainfall and wind anomaly detection. The work included integrating machine-learning outputs into the weather dashboard.',
     techStack: ['IoT Monitoring', 'Backend APIs', 'LSTM Autoencoder'],
     category: 'fullstack',
-    images: [],
+    thumbnail: miniweatherImg,
+    images: [miniweatherImg],
     githubUrl: 'https://github.com/Miniweather-Station-Dashboard',
     liveUrl: 'https://weather.context.my.id/dashboard',
     year: 2026,
@@ -35,7 +39,8 @@ export const projects: Project[] = [
       'Developed a rule-based early-warning prototype for five beaches, combining local fishermen knowledge with BMKG weather forecasts. This work was completed as an undergraduate thesis.',
     techStack: ['Rule-based Early Warning', 'BMKG Forecasts', 'Local Knowledge'],
     category: 'fullstack',
-    images: [],
+    thumbnail: coastalWarningImg,
+    images: [coastalWarningImg],
     githubUrl: 'https://github.com/keepurspiritbruv/peringatancuacav3',
     liveUrl: 'https://samudraapp.id/',
     year: 2026,
@@ -134,6 +139,20 @@ export const projects: Project[] = [
     images: [dashboardcp],
     year: 2025,
     featured: true,
+  },
+  {
+    id: 'japan-trip',
+    title: 'Japan Trip',
+    shortDesc: 'Travel and street photography from a trip across Japan',
+    longDesc:
+      'A travel photography collection capturing street scenes, cityscapes, and everyday moments from my trip across Japan, including Shinjuku and beyond.',
+    techStack: ['Photography', 'Lightroom', 'Travel'],
+    category: 'other',
+    thumbnail: japanTripImg,
+    images: [japanTripImg],
+    liveUrl: 'https://drive.google.com/drive/folders/1mAyzuAL918RVgGYu0N1svTAvJFFIw04Z?usp=sharing',
+    year: 2025,
+    featured: false,
   },
   {
     id: 'qurban-2024',
