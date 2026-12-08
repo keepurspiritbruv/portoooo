@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { scanOpacity, advanceWave, startWave, aboutScanProgress } from '../src/components/spatial/scene-math.ts';
+import { scanOpacity, aboutScanProgress, heroRoomOpacity, pausedAboutFade, pausedHeroFade } from '../src/components/spatial/scene-math.ts';
 
 test('scan fully removes every body surface centrally and restores both ends', () => {
   assert.equal(scanOpacity(0), 1);
@@ -11,12 +11,29 @@ test('scan fully removes every body surface centrally and restores both ends', (
   assert.equal(scanOpacity(3), 1);
 });
 
-test('wave lasts two active seconds, ignores repeat and freezes while paused', () => {
-  assert.equal(startWave(2), 0);
-  assert.equal(startWave(.8), .8);
-  assert.equal(advanceWave(.8, 1, true), .8);
-  assert.equal(advanceWave(1.95, .1, false), 2);
-  assert.equal(startWave(advanceWave(1.95, .1, false)), 0);
+test('hero room starts fading immediately on first scroll and completes by ~200-240px', () => {
+  assert.equal(heroRoomOpacity(0, 1000), 1);
+  assert.equal(heroRoomOpacity(-20, 1000), 1);
+  assert.ok(heroRoomOpacity(1, 1000) < 1);
+  assert.equal(heroRoomOpacity(120, 1000), 0.5);
+  assert.equal(heroRoomOpacity(240, 1000), 0);
+  assert.equal(heroRoomOpacity(500, 1000), 0);
+  assert.equal(heroRoomOpacity(200, 800), 0);
+  assert.equal(heroRoomOpacity(140, 400), 0);
+});
+
+test('paused Hero and About fades meet at 0 for bi-directional fade-in and fade-out', () => {
+  assert.equal(pausedHeroFade(900, 1000), 1);
+  assert.equal(pausedHeroFade(700, 1000), 1);
+  assert.equal(pausedHeroFade(580, 1000), 0.5);
+  assert.equal(pausedHeroFade(460, 1000), 0);
+  assert.equal(pausedAboutFade(460, 1000), 0);
+  assert.equal(pausedAboutFade(290, 1000), 0.5);
+  assert.equal(pausedAboutFade(120, 1000), 1);
+  assert.equal(pausedAboutFade(0, 1000), 1);
+  assert.equal(pausedAboutFade(-900, 1000, 660), 1);
+  assert.equal(pausedAboutFade(-900, 1000, 440), 0.5);
+  assert.equal(pausedAboutFade(-900, 1000, 220), 0);
 });
 
 test('scan timing follows stable section bounds through its sticky travel', () => {

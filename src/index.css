@@ -23,19 +23,26 @@
 }
 
 html { color-scheme: light; scroll-behavior: smooth; scroll-padding-top: 100px; overflow-x: clip; }
-body { margin: 0; min-width: 320px; background: var(--portfolio-bg); color: var(--portfolio-ink); font-family: var(--type-body); font-weight: 400; line-height: 1.65; overflow-x: clip; }
+html.lenis, html.lenis body { height: auto; }
+html.lenis.lenis-smooth { scroll-behavior: auto !important; }
+html.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+html.lenis [data-lenis-prevent], html.lenis [data-lenis-prevent-wheel], html.lenis [data-lenis-prevent-touch] { overscroll-behavior: contain; }
+html.lenis.lenis-smooth iframe { pointer-events: none; }
+html[data-theme="dark"] { color-scheme: dark; }
+body { margin: 0; min-width: 320px; background: var(--portfolio-bg); color: var(--portfolio-ink); font-family: var(--type-body); font-weight: 400; line-height: 1.65; overflow-x: clip; transition: background-color 240ms ease, color 240ms ease; }
 button, input { font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
 button { cursor: pointer; }
 button:disabled { cursor: default; }
 a { color: inherit; }
 ::selection { background: #DFE9FB; color: var(--portfolio-ink); }
+html[data-theme="dark"] ::selection { background: rgba(111, 168, 255, 0.28); color: #F3F6FC; }
 a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--focus); outline-offset: 5px; }
 .portfolio-shell { position: relative; isolation: isolate; min-height: 100svh; }
 .portfolio-page { position: relative; }
 .portfolio-scene { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
 .portfolio-scene canvas { width: 100%; height: 100%; display: block; }
-.skip-link { position: fixed; top: -100px; left: 16px; z-index: 100; padding: 12px 20px; border-radius: 8px; background: white; color: var(--portfolio-blue); }
+.skip-link { position: fixed; top: -100px; left: 16px; z-index: 100; padding: 12px 20px; border-radius: 8px; background: var(--portfolio-bg); color: var(--portfolio-blue); }
 .skip-link:focus { top: 16px; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

@@ -13,7 +13,7 @@ export type LoadedCharacter = {
   legs: { leg: THREE.Object3D; shin: THREE.Object3D }[];
   brain: THREE.Object3D;
   rest: RigRest;
-  scan: (opacity: number) => void;
+  scan: (opacity: number, xray?: boolean) => void;
 };
 
 function createXrayMaterial() {
@@ -276,14 +276,15 @@ export async function loadBlenderAssets(): Promise<LoadedAssets> {
       }
     }
 
-    function scan(opacity: number) {
+    function scan(opacity: number, xray = true) {
       body.visible = true;
-      const scanning = opacity < 0.98;
-      const xrayAlpha = scanning ? Math.min(1, (0.98 - opacity) * 2.1) : 0;
+      const fading = opacity <= 0.98;
+      const xrayAlpha = xray && opacity < 0.98 ? Math.min(1, (0.98 - opacity) * 2.1) : 0;
       xrayMat.uniforms.uOpacity.value = xrayAlpha;
       for (const xm of xrayMeshes) {
-        xm.visible = xrayAlpha > 0.01;
+        xm.visible = xray && xrayAlpha > 0.01;
       }
+      if (!xray) brain.visible = false;
       for (const surface of surfaces) {
         surface.visible = opacity > 0.002;
         surface.castShadow = opacity > 0.98 && shadowCasters.has(surface);
@@ -291,13 +292,13 @@ export async function loadBlenderAssets(): Promise<LoadedAssets> {
       }
       for (const mat of bodyMaterials) {
         const originallyTransparent = Boolean(mat.userData.originallyTransparent);
-        const needTransparent = scanning || originallyTransparent;
+        const needTransparent = fading || originallyTransparent;
         if (mat.transparent !== needTransparent) {
           mat.transparent = needTransparent;
           mat.needsUpdate = true;
         }
         mat.opacity = originallyTransparent ? Math.min(opacity, 0.25) : opacity;
-        mat.depthWrite = !scanning && !originallyTransparent;
+        mat.depthWrite = opacity > 0.98 && !originallyTransparent;
       }
     }
 

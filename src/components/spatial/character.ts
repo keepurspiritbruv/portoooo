@@ -181,16 +181,22 @@ export function createCharacter(c: Palette) {
     surfaces.push(node);
   });
 
-  function scan(opacity: number) {
+  function scan(opacity: number, xray = true) {
     body.visible = true;
+    if (!xray) brain.visible = false;
+    const fading = opacity <= 0.98;
     for (const surface of surfaces) {
       surface.visible = opacity > 0.002;
       surface.castShadow = opacity > 0.98 && shadowCasters.has(surface);
       surface.receiveShadow = opacity > 0.98 && shadowReceivers.has(surface);
     }
     for (const mat of bodyMaterials) {
+      if (mat.transparent !== fading) {
+        mat.transparent = fading;
+        mat.needsUpdate = true;
+      }
       mat.opacity = opacity;
-      mat.depthWrite = opacity > 0.98;
+      mat.depthWrite = !fading;
     }
   }
 

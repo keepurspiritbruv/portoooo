@@ -1,17 +1,17 @@
 import type { Project } from '../types'
 
-import mealifyImg from '../assets/mealify.png'
-import junprokImg from '../assets/junprok.png'
-import banjarasriImg from '../assets/banjarasu.png'
-import banjarasriIG from '../assets/ssig.png'
-import ptPupuk from '../assets/ptpupuk.png'
-import dashboardcp from '../assets/DashboardD04.png'
-import kurbanImg from '../assets/kurban-207.jpg'
+import mealifyImg from '../assets/mealify.webp'
+import junprokImg from '../assets/junprok.webp'
+import banjarasriImg from '../assets/banjarasu.webp'
+import banjarasriIG from '../assets/ssig.webp'
+import ptPupuk from '../assets/ptpupuk.webp'
+import dashboardcp from '../assets/DashboardD04.webp'
+import kurbanImg from '../assets/kurban-207.webp'
 import japanTripImg from '../assets/japan-trip.webp'
-import hariIbuImg from '../assets/DSC01975.png'
-import nglolangImg from '../assets/DSC04629-170.jpg'
-import lembahImg from '../assets/DSC04752-72.jpg'
-import kknImg from '../assets/kkn-video.png'
+import hariIbuImg from '../assets/DSC01975.webp'
+import nglolangImg from '../assets/DSC04629-170.webp'
+import lembahImg from '../assets/DSC04752-72.webp'
+import kknImg from '../assets/kkn-video.webp'
 import miniweatherImg from '../assets/miniweather-dashboard.webp'
 import coastalWarningImg from '../assets/coastal-early-warning.webp'
 
@@ -124,6 +124,7 @@ export const projects: Project[] = [
     category: 'web',
     thumbnail: ptPupuk,
     images: [ptPupuk],
+    liveUrl: 'https://pusri.co.id/id/news',
     year: 2025,
     featured: true,
   },

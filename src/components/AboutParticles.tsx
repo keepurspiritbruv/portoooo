@@ -11,16 +11,14 @@ import {
 export default function AboutParticles() {
   const wrapRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const { paused, reducedMotion } = useMotionSettings()
-  const pausedRef = useRef(paused)
+  const { reducedMotion } = useMotionSettings()
   const reducedMotionRef = useRef(reducedMotion)
   const syncLoopRef = useRef<() => void>(() => {})
 
   useEffect(() => {
-    pausedRef.current = paused
     reducedMotionRef.current = reducedMotion
     syncLoopRef.current()
-  }, [paused, reducedMotion])
+  }, [reducedMotion])
 
   useEffect(() => {
     const wrap = wrapRef.current
@@ -104,7 +102,7 @@ export default function AboutParticles() {
     }
 
     const shouldRun = () =>
-      !disposed && !pausedRef.current && !reducedMotionRef.current && visible && !document.hidden
+      !disposed && !reducedMotionRef.current && visible && !document.hidden
 
     const stopLoop = () => {
       if (frame) {
@@ -177,7 +175,7 @@ export default function AboutParticles() {
 
       width = nextWidth
       height = nextHeight
-      dpr = Math.min(window.devicePixelRatio || 1, 2)
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5)
       canvas.width = Math.round(width * dpr)
       canvas.height = Math.round(height * dpr)
       particles = createParticleField(width, height, 42)
@@ -201,7 +199,7 @@ export default function AboutParticles() {
     intersectionObserver.observe(wrap)
 
     const onPointerMove = (event: PointerEvent) => {
-      if (event.pointerType === 'touch' || pausedRef.current || reducedMotionRef.current) {
+      if (!visible || event.pointerType === 'touch' || reducedMotionRef.current) {
         pointerInside = false
         return
       }

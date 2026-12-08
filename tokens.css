@@ -63,3 +63,17 @@
   --dur-short: 180ms;
   --dur-medium: 320ms;
 }
+
+:root[data-theme="dark"] {
+  --portfolio-bg: #081020;
+  --portfolio-surface: #0F1C35;
+  --portfolio-surface-panel: #152646;
+  --portfolio-ink: #F3F6FC;
+  --portfolio-muted: #A6B6D4;
+  --portfolio-blue: #6FA8FF;
+  --portfolio-blue-hover: #8BBCFF;
+  --portfolio-blue-active: #5A94EE;
+  --portfolio-blue-secondary: #8BAEE6;
+  --portfolio-blue-soft: rgba(111, 168, 255, 0.14);
+  --portfolio-border: rgba(154, 186, 236, 0.16);
+}

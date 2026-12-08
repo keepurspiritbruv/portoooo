@@ -55,9 +55,9 @@ const SceneEffect = ({ name, className, loop = false, active = true }: SceneEffe
       muted
       playsInline
       preload="none"
-      poster={!reducedMotion && visible ? `/effects/${name}.png` : undefined}
+      poster={!reducedMotion && !paused && visible ? `/effects/${name}.webp` : undefined}
       aria-hidden="true"
-      hidden={reducedMotion}
+      hidden={reducedMotion || paused}
     />
   )
 }

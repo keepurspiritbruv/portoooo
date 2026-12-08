@@ -33,8 +33,28 @@ const Experience = () => (
               <h3>Education</h3>
               <h4>{education.degree}</h4>
               <p>{education.institution} · {education.location}</p>
-              <p>{education.period.replace(/—/g, '–')} · GPA {education.gpa}</p>
-              <ul>{education.academicWork.map((work) => <li key={work}>{work}</li>)}</ul>
+              <p>{education.period.replace(/—/g, '–')}</p>
+              <ul className="education-work-list">
+                {education.academicWork.map((work) => (
+                  <li className="education-work-item" key={work.title}>
+                    <span className="education-work-title">{work.title}</span>
+                    {work.linkUrl && work.linkLabel && (
+                      <>
+                        <br />
+                        <a
+                          className="portfolio-text-link education-work-link"
+                          href={work.linkUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          data-cursor="arrow-external"
+                        >
+                          {work.linkLabel} <ArrowUpRight size={17} aria-hidden="true" />
+                        </a>
+                      </>
+                    )}
+                  </li>
+                ))}
+              </ul>
             </article>
             <article>
               <h3>Certification</h3>

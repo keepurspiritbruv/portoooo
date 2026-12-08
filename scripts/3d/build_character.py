@@ -783,33 +783,12 @@ def build_head_and_face(m):
         ),
         # Soft side wraps behind ears
         (
-            [(-0.232, 2.258, -0.030), (-0.238, 2.168, -0.095), (-0.195, 2.062, -0.155)],
-            [0.044, 0.046, 0.034],
+            [(-0.232, 2.258, -0.030), (-0.236, 2.168, -0.092), (-0.195, 2.062, -0.145)],
+            [0.030, 0.032, 0.022],
         ),
         (
-            [(0.232, 2.258, -0.030), (0.238, 2.168, -0.095), (0.195, 2.062, -0.155)],
-            [0.044, 0.046, 0.034],
-        ),
-        # Subtle, wide softly overlapping clay bands on back skull down to nape (tucked endpoints for clean silhouette!)
-        (
-            [(-0.175, 2.312, -0.155), (-0.070, 2.345, -0.200), (0.070, 2.315, -0.205), (0.172, 2.268, -0.158)],
-            [0.044, 0.072, 0.072, 0.044],
-        ),
-        (
-            [(-0.175, 2.218, -0.172), (-0.065, 2.248, -0.212), (0.075, 2.220, -0.212), (0.172, 2.178, -0.172)],
-            [0.042, 0.070, 0.070, 0.042],
-        ),
-        (
-            [(-0.162, 2.128, -0.168), (-0.052, 2.155, -0.205), (0.065, 2.132, -0.205), (0.162, 2.098, -0.168)],
-            [0.040, 0.066, 0.066, 0.040],
-        ),
-        (
-            [(-0.142, 2.045, -0.148), (-0.042, 2.066, -0.186), (0.056, 2.050, -0.186), (0.142, 2.032, -0.148)],
-            [0.036, 0.058, 0.058, 0.036],
-        ),
-        (
-            [(-0.105, 1.972, -0.125), (-0.030, 1.980, -0.160), (0.036, 1.974, -0.160), (0.105, 1.966, -0.125)],
-            [0.026, 0.046, 0.046, 0.026],
+            [(0.232, 2.258, -0.030), (0.236, 2.168, -0.092), (0.195, 2.062, -0.145)],
+            [0.030, 0.032, 0.022],
         ),
     ]
     for idx, (pts, rads) in enumerate(wave_ribbons):
@@ -830,8 +809,8 @@ def build_head_and_face(m):
     remesh.use_smooth_shade = True
 
     smooth = hair.modifiers.new("Smooth", "SMOOTH")
-    smooth.factor = 0.55
-    smooth.iterations = 3
+    smooth.factor = 0.58
+    smooth.iterations = 4
 
     dec = hair.modifiers.new("Decimate", "DECIMATE")
     dec.decimate_type = "COLLAPSE"
@@ -1782,7 +1761,7 @@ def export_character_glb():
         export_yup=True,
         export_apply=False,
         export_materials="EXPORT",
-        export_image_format="AUTO",
+        export_image_format="WEBP",
         export_normals=True,
         export_texcoords=True,
         export_skins=True,

@@ -5,10 +5,13 @@ export const education: Education = {
   location: 'Yogyakarta, Indonesia',
   degree: 'Bachelor of Information Engineering',
   period: 'Aug 2022 — Aug 2026',
-  gpa: '3.14/4.00',
   academicWork: [
-    'Miniweather AI-Powered IoT Weather Monitoring & Early Warning System',
-    'Coastal Disaster Early Warning System (Undergraduate Thesis)',
+    { title: 'Miniweather AI-Powered IoT Weather Monitoring & Early Warning System' },
+    {
+      title: 'Coastal Disaster Early Warning System (Undergraduate Thesis)',
+      linkLabel: 'You can read my thesis',
+      linkUrl: 'https://drive.google.com/file/d/1O3MlK8hl-1xNO_X-JRhrzhKRNBJtZsQ7/view?usp=sharing',
+    },
   ],
 }
 

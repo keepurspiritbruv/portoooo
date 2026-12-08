@@ -1,6 +1,6 @@
-import heroImage from '../../assets/scenes/v2-hero-workspace.jpg';
-import aboutImage from '../../assets/scenes/v2-about-before.jpg';
-import contactImage from '../../assets/scenes/v2-contact-idle.jpg';
+import heroImage from '../../assets/scenes/v2-hero-workspace.webp';
+import aboutImage from '../../assets/scenes/v2-about-before.webp';
+import contactImage from '../../assets/scenes/v2-contact-idle.webp';
 
 type Options = { paused: boolean; reducedMotion: boolean };
 const images = { hero: heroImage, about: aboutImage, contact: contactImage };

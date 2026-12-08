@@ -13,19 +13,19 @@ The frontend follows the existing FigCraft design and keeps scene rendering sepa
 
 ## 3D ownership
 
-`PortfolioScene.tsx` mounts one renderer outside transformed page content. `scene-engine.ts` handles section placement and interaction. `room.ts` and `character.ts` provide the initial procedural scene while `glb-loader.ts` loads the final models from `public/models/`.
+`PortfolioScene.tsx` mounts one renderer outside transformed page content, forwarding `paused`, `reducedMotion`, `theme`, and `onToggleTheme`. `scene-engine.ts` handles section placement, theme lighting, smooth static-mode transitions, and interaction. `room.ts`, `desk-lamp.ts`, and `character.ts` provide the initial procedural scene while `glb-loader.ts` loads the final models from `public/models/`.
 
-Sections expose `data-scene-slot="hero"`, `"about"`, or `"contact"`. Keep these slots when changing layouts: the renderer uses their viewport bounds. About scan timing uses the section bounds, not the sticky slot.
+`desk-lamp.ts` builds the interactive Hero desk lamp mounted on the Hero room (`createHeroDeskLamp()`). Hovering or clicking its hit target in Hero toggles the light/dark theme (and switches the bulb, light cone, desktop pool, and studio lighting between a subtle pale-yellow Light Mode glow and a subtle pale-blue Dark Mode glow), even while motion is paused. `bindRoom()` skips nodes tagged with `userData.isDeskLamp`, and `applyLoadedAssets()` re-parents the lamp onto the loaded GLB room before disposing the procedural room; `deskLamp.setFade()` / `deskLamp.setLit()` fade it independently on scroll.
 
-The About character has a warm ivory halo created in `scene-engine.ts`. It is visible only in About, including reduced motion. The legacy Brain node in the GLB stays hidden during scanning.
+Sections expose `data-scene-slot="hero"`, `"about"`, or `"contact"`. Keep these slots when changing layouts: the renderer uses their viewport bounds. About scan timing uses the section bounds, not the sticky slot. On active scroll, the Hero environment fades out immediately via `heroRoomOpacity()` over the first ~200–240px. Scrolling uses `Lenis` (`useSmoothScroll.ts`) when reduced motion is off, driving the scene engine via `smoothScrollBus.ts` on one shared RAF tick, while `scene-engine.ts` pre-warms WebGL shader variants on startup / asset swap and throttles `shadowMap` updates.
+
+The About character has a warm ivory halo created in `scene-engine.ts` that appears during active scrolling into About; the legacy Brain node in the GLB stays hidden during scanning. Under `paused` or `reducedMotion` (`staticMode`), `scene-engine.ts` renders only when dirty (no idle continuous RAF draws), Hero and About hand off cleanly at `PAUSED_HERO_ABOUT_HANDOFF` (`0.46 * viewportHeight`) where both `pausedHeroFade()` and `pausedAboutFade()` meet at `0` (so scrolling up fades About out smoothly before Hero fades back in, and scrolling past About fades out at the bottom), using `person.scan(alpha, false)` with zero X-ray shells, scan ring, or head halo.
 
 The shipped character contains named Body, Head, Brain, ArmR/ForearmR, ArmL/ForearmL, LegR/ShinR, and LegL/ShinL objects. Preserve those names when exporting a replacement model. `MurguyBody` contains skinned surfaces beside the Body skeleton, not beneath it. HandContactR/L define palm contact vectors, including their off-axis offsets. `rig.ts` applies poses relative to the exported rest frames and solves the seated arms against MouseContact/KeyboardContact in the hero room. If a room export omits the markers, the engine uses the named prop bounds.
 
-`loadBlenderAssets()` returns a bundle that owns its geometry, original and cloned materials, skeleton bone textures, and material textures. Call its idempotent `dispose()` when replacing it, abandoning a late load, or unmounting. The procedural palette owns its textures separately. MaterialCraft maps are applied once per shared material. Keep fully visible room surfaces opaque; transparency is enabled during the scroll fade.
+`loadBlenderAssets()` returns a bundle that owns its geometry, original and cloned materials, skeleton bone textures, and material textures. Call its idempotent `dispose()` when replacing it, abandoning a late load, or unmounting. The procedural palette owns its textures separately. MaterialCraft maps are applied once per shared material. Keep fully visible room surfaces opaque; transparency is enabled during the scroll fade. A model finishing its load during Pause is held until Resume.
 
-The HTML Wave button emits `portfolio:wave`. The renderer emits `portfolio:wave-state` with `{ waving: boolean }`; the button uses this to prevent stacked waves. With reduced motion or an offscreen character, the button gives a text greeting without animating the character. A model finishing its load during Pause is held until Resume.
-
-`scene-fallback.ts` supplies the exported static renders when WebGL or the renderer import is unavailable. It also keeps the keyboard greeting usable without a 3D animation loop.
+`scene-fallback.ts` supplies the exported static renders when WebGL or the renderer import is unavailable.
 
 The Blender generators live in `scripts/3d/`. Keep their exported rig and marker names stable. Hero and Contact monitor graphics are generated by the hero builder; the Contact builder reuses those texture functions. These are illustrations of interfaces, not live project data. The generator preview renders are separate from the runtime GLBs.
 
@@ -42,4 +42,4 @@ rtk npm run build
 
 The current ESLint configuration covers JavaScript, not TypeScript. Run the explicit TypeScript check as well.
 
-After changing scenes, check desktop and touch layouts, forward/reverse scrolling, Pause before GLB loading finishes, reduced motion, keyboard Wave, WebGL loss during a wave, and fallback images. Confirm there is one WebGL canvas and that scene/video rendering stops in the middle content sections.
+After changing scenes, check desktop and touch layouts, forward/reverse scrolling, Hero desk lamp hover/click theme toggling (active and paused), immediate Hero room scroll fade-out, Pause before GLB loading finishes, smooth Pause/reduced-motion Hero-About-Contact transitions, WebGL context loss, and fallback images. Confirm there is one WebGL canvas and that scene/video rendering stops in the middle content sections.

@@ -108,10 +108,10 @@ test('processing failure releases original resources and already-created overlay
 
 
 test('exported skinned character keeps scan shells posed and lands offset hand markers on desk targets', async (context) => {
-  const loader = new GLTFLoader().register(() => ({
-    name: 'node-test-textures',
-    loadTexture: async () => new THREE.Texture(),
-  }));
+  const stubTexture = async () => new THREE.Texture();
+  const loader = new GLTFLoader()
+    .register(() => ({ name: 'EXT_texture_webp', loadTexture: stubTexture }))
+    .register(() => ({ name: 'node-test-textures', loadTexture: stubTexture }));
   const roots = await Promise.all(['murguy-character', 'murguy-hero-room', 'murguy-contact-desk'].map(async (name) => {
     const bytes = await readFile(new URL(`../public/models/${name}.glb`, import.meta.url));
     return (await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '')).scene;
@@ -168,6 +168,19 @@ test('exported skinned character keeps scan shells posed and lands offset hand m
   person.scan(1);
   assert.equal(person.brain.visible, false);
   assert.ok(skins.every((skin) => skin.visible));
+  person.scan(0.5, false);
+  assert.equal(person.brain.visible, false);
+  for (const skin of skins) {
+    assert.equal(skin.visible, true);
+    assert.equal(skin.castShadow, false);
+    const mat = skin.material as THREE.MeshStandardMaterial;
+    assert.equal(mat.transparent, true);
+    assert.equal(mat.depthWrite, false);
+    assert.equal(mat.opacity, 0.5);
+    const overlay = person.character.getObjectByName(`Xray_${skin.name}`) as THREE.SkinnedMesh;
+    assert.equal(overlay.visible, false);
+    assert.equal((overlay.material as THREE.ShaderMaterial).uniforms.uOpacity.value, 0);
+  }
   bundle.dispose();
   assert.equal(boneTextureDisposal.mock.callCount(), 1);
 });

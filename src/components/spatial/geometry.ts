@@ -29,17 +29,17 @@ const PBR_BINDINGS: Record<string, { folder: string; prefix: string; repeat: num
 };
 
 function attachPbrMaps(mat: THREE.MeshStandardMaterial, owned: Set<THREE.Texture>, base: string, repeat: number, normalScale = 0.10) {
-  const normal = loadTextureOwned(owned, `${base}_normal.png`, repeat);
+  const normal = loadTextureOwned(owned, `${base}_normal.webp`, repeat);
   if (normal) {
     mat.normalMap = normal;
     mat.normalScale.set(normalScale, normalScale);
   }
-  const roughness = loadTextureOwned(owned, `${base}_roughness.png`, repeat);
-  const occlusion = loadTextureOwned(owned, `${base}_ambientocclusion.png`, repeat);
+  const roughness = loadTextureOwned(owned, `${base}_roughness.webp`, repeat);
+  const occlusion = loadTextureOwned(owned, `${base}_ambientocclusion.webp`, repeat);
   if (roughness) mat.roughnessMap = roughness;
   if (occlusion) mat.aoMap = occlusion;
   if (mat.metalness > 0.1) {
-    const metallic = loadTextureOwned(owned, `${base}_metallic.png`, repeat);
+    const metallic = loadTextureOwned(owned, `${base}_metallic.webp`, repeat);
     if (metallic) mat.metalnessMap = metallic;
   }
 }

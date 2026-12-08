@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { ArrowUpRight, Expand, X } from 'lucide-react'
 import { projects } from '../data/projects'
+import { getLenis } from '../utils/smoothScrollBus'
 import type { Project } from '../types'
 
 const photoIds = ['japan-trip', 'qurban-2024', 'mothers-day-2023', 'nglolang-beach', 'lembah-manah']
@@ -17,10 +18,12 @@ const Explorations = () => {
     if (!selectedPhoto || !dialog) return
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
+    getLenis()?.stop()
     dialog.showModal()
     return () => {
       dialog.close()
       document.body.style.overflow = previousOverflow
+      getLenis()?.start()
       triggerRef.current?.focus()
     }
   }, [selectedPhoto])
@@ -79,6 +82,7 @@ const Explorations = () => {
       <dialog
         className="photo-dialog"
         ref={dialogRef}
+        data-lenis-prevent
         onClose={() => setSelectedPhoto(null)}
         aria-labelledby={titleId}
         aria-describedby={descriptionId}

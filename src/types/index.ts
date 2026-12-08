@@ -23,13 +23,18 @@ export interface Experience {
   type: 'academic' | 'professional' | 'volunteer' | 'leadership'
 }
 
+export interface AcademicWorkItem {
+  title: string
+  linkLabel?: string
+  linkUrl?: string
+}
+
 export interface Education {
   institution: string
   location: string
   degree: string
   period: string
-  gpa: string
-  academicWork: string[]
+  academicWork: AcademicWorkItem[]
 }
 
 export interface Achievement {

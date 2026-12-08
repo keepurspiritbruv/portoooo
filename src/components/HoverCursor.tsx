@@ -34,7 +34,9 @@ export default function HoverCursor() {
 
     const finePointer = matchMedia('(hover: hover) and (pointer: fine)')
     let frame = 0
+    let scrollRaf = 0
     let lastTime = 0
+    let lastScrollCheck = 0
     let inside = false
     let visible = false
     let pressed = false
@@ -109,7 +111,9 @@ export default function HoverCursor() {
       detectedDomElement = null
       cursorType = null
       cancelAnimationFrame(frame)
+      cancelAnimationFrame(scrollRaf)
       frame = 0
+      scrollRaf = 0
       lastTime = 0
       applyVisuals()
     }
@@ -145,11 +149,17 @@ export default function HoverCursor() {
     }
 
     const onScroll = () => {
-      if (!inside || paused || !finePointer.matches) return
-      detectedDomElement = document.elementFromPoint(mouseX, mouseY)
-      refreshCursorType()
-      applyVisuals()
-      ensureLoop()
+      if (!inside || paused || !finePointer.matches || scrollRaf) return
+      scrollRaf = requestAnimationFrame((now) => {
+        scrollRaf = 0
+        if (!inside || paused || !finePointer.matches) return
+        if (now - lastScrollCheck < 64) return
+        lastScrollCheck = now
+        detectedDomElement = document.elementFromPoint(mouseX, mouseY)
+        refreshCursorType()
+        applyVisuals()
+        ensureLoop()
+      })
     }
 
     const onCharacterHover = (event: Event) => {
@@ -180,6 +190,7 @@ export default function HoverCursor() {
 
     return () => {
       cancelAnimationFrame(frame)
+      cancelAnimationFrame(scrollRaf)
       document.removeEventListener('pointermove', onPointerMove)
       document.removeEventListener('pointerdown', onPointerDown)
       document.removeEventListener('pointerup', onPointerUp)
