@@ -15,7 +15,7 @@ export function useSmoothScroll(reducedMotion: boolean) {
     }
 
     const lenis = new Lenis({
-      lerp: 0.085,
+      lerp: 0.075,
       smoothWheel: true,
       syncTouch: false,
       autoRaf: false,

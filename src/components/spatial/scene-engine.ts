@@ -6,7 +6,20 @@ import { createRoom, createContactDesk } from './room';
 import { cylinder, createPalette } from './geometry';
 import { loadBlenderAssets, type LoadedCharacter } from './glb-loader';
 import { poseJoint, poseJointQuat, solveTwoBoneArm } from './rig.ts';
-import { aboutScanProgress, clamp, heroRoomOpacity, PAUSED_HERO_ABOUT_HANDOFF, pausedAboutFade, pausedHeroFade, smooth, scanOpacity } from './scene-math';
+import {
+  aboutAccessoryFade,
+  aboutScanProgress,
+  aboutStageExitFade,
+  clamp,
+  contactSceneFade,
+  heroRoomOpacity,
+  PAUSED_HERO_ABOUT_HANDOFF,
+  pausedAboutFade,
+  pausedHeroFade,
+  scanOpacity,
+  scanRingFade,
+  smooth,
+} from './scene-math';
 import { isSmoothScrollDriving, subscribeFrameTick } from '../../utils/smoothScrollBus';
 import { createSceneFallback } from './scene-fallback';
 
@@ -119,15 +132,27 @@ export function createScene(host: HTMLDivElement, initialOptions: Options): Scen
   platformHalo.position.y = -0.01;
   platform.add(platformHalo);
 
-  const scanMat = new THREE.MeshStandardMaterial({ color: '#A5DAFF', emissive: '#7AC4FF', emissiveIntensity: 1.85, roughness: 0.2 });
+  const scanMat = new THREE.MeshStandardMaterial({
+    color: '#A5DAFF',
+    emissive: '#7AC4FF',
+    emissiveIntensity: 1.85,
+    roughness: 0.2,
+    transparent: true,
+    depthWrite: false,
+  });
   const scan = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.014, 10, 80), scanMat);
   scan.rotation.x = Math.PI / 2;
   platform.add(scan);
 
-  const headHalo = new THREE.Mesh(
-    new THREE.TorusGeometry(0.27, 0.014, 10, 64),
-    new THREE.MeshStandardMaterial({ color: '#FFF1BE', emissive: '#F6D981', emissiveIntensity: 1.2, roughness: 0.3 }),
-  );
+  const headHaloMat = new THREE.MeshStandardMaterial({
+    color: '#FFF1BE',
+    emissive: '#F6D981',
+    emissiveIntensity: 1.2,
+    roughness: 0.3,
+    transparent: true,
+    depthWrite: false,
+  });
+  const headHalo = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.014, 10, 64), headHaloMat);
   headHalo.rotation.x = Math.PI / 2;
   headHalo.visible = false;
   studio.add(headHalo);
@@ -215,6 +240,8 @@ export function createScene(host: HTMLDivElement, initialOptions: Options): Scen
       deskLamp.setLit(false, 0.5);
       applyRoomFade(0.5);
       applyPlatformFade(0.5);
+      applyHaloFade(0.5);
+      applyScanRingFade(0.5);
       person.scan(0.45, true);
       renderer.compile(scene, camera);
 
@@ -222,14 +249,19 @@ export function createScene(host: HTMLDivElement, initialOptions: Options): Scen
       deskLamp.setLit(options.theme === 'light', 1);
       applyRoomFade(1);
       applyPlatformFade(1);
+      applyHaloFade(1);
+      applyScanRingFade(1);
       person.scan(1, false);
       renderer.compile(scene, camera);
     } finally {
       room.visible = prevRoomVis;
       contact.visible = prevContactVis;
       platform.visible = prevPlatformVis;
+      platform.scale.setScalar(1);
       scan.visible = prevScanVis;
+      scan.scale.setScalar(1);
       headHalo.visible = prevHaloVis;
+      headHalo.scale.setScalar(1);
       person.brain.visible = prevBrainVis;
       person.character.visible = prevCharVis;
       shadowDirty = true;
@@ -270,6 +302,14 @@ export function createScene(host: HTMLDivElement, initialOptions: Options): Scen
   let shadowDirty = true;
   let shadowFrameTick = 0;
   let currentOpacity = 1;
+  let currentHostAlpha = 1;
+  let lastHostOpacityStr = '';
+  let dampedProgress = 0;
+  let dampedRoomAlpha = 1;
+  let dampedAboutProgress = 0;
+  let dampedAboutExit = 1;
+  let dampedContactAlpha = 1;
+  let prevComposeStage: Stage = 'none';
   let measuredAboutRect: DOMRect | null = null;
   let cachedAboutEl: HTMLElement | null = null;
   let lastHostVisibility = '';
@@ -301,6 +341,15 @@ export function createScene(host: HTMLDivElement, initialOptions: Options): Scen
       cachedAboutEl = document.getElementById('about');
     }
     return cachedAboutEl;
+  }
+
+  function setHostOpacity(alpha: number) {
+    currentHostAlpha = clamp(alpha);
+    const str = currentHostAlpha >= 0.999 ? '1' : currentHostAlpha <= 0.001 ? '0' : currentHostAlpha.toFixed(4);
+    if (lastHostOpacityStr !== str) {
+      lastHostOpacityStr = str;
+      host.style.opacity = str;
+    }
   }
 
   function setDatasetIfChanged(key: string, value: string) {
@@ -408,6 +457,18 @@ export function createScene(host: HTMLDivElement, initialOptions: Options): Scen
     }
   }
 
+  function applyHaloFade(alpha: number) {
+    headHaloMat.opacity = alpha;
+    headHalo.visible = alpha > 0.005;
+    headHalo.scale.setScalar(0.82 + 0.18 * alpha);
+  }
+
+  function applyScanRingFade(alpha: number) {
+    scanMat.opacity = alpha;
+    scan.visible = alpha > 0.005;
+    scan.scale.setScalar(0.92 + 0.08 * alpha);
+  }
+
   function setHoveringCharacter(next: boolean) {
     if (hoveringCharacter === next) return;
     hoveringCharacter = next;
@@ -431,7 +492,7 @@ export function createScene(host: HTMLDivElement, initialOptions: Options): Scen
   }
 
   function hitHeroLamp(event: MouseEvent | PointerEvent) {
-    if (disposed || failed || active !== 'hero' || !room.visible || viewportWidth <= 0 || viewportHeight <= 0) return false;
+    if (disposed || failed || active !== 'hero' || !room.visible || currentHostAlpha <= 0.15 || viewportWidth <= 0 || viewportHeight <= 0) return false;
     if (event.target instanceof Element && event.target.closest('a, button, nav, dialog')) return false;
     if (!isObjectVisible(deskLamp.hitTarget)) return false;
     studio.updateMatrixWorld(true);
@@ -533,6 +594,8 @@ export function createScene(host: HTMLDivElement, initialOptions: Options): Scen
     let seated = 0;
     let opacity = 1;
     let aboutProgress = 0;
+    let haloAlpha = 0;
+    let hostAlpha = 1;
 
     if (staticMode) {
       place(slot, stage);
@@ -543,20 +606,22 @@ export function createScene(host: HTMLDivElement, initialOptions: Options): Scen
           aboutRect?.top ?? aboutSlot?.rect.top ?? heroSlot?.rect.bottom ?? viewportHeight,
           viewportHeight,
         );
-        room.visible = heroFade > 0.005;
+        room.visible = true;
         room.position.y = 0;
         room.scale.setScalar(1);
-        underDeskGlow.visible = heroFade > 0.15;
-        underDeskGlow.intensity = (dark ? 2.2 : 1.55) * heroFade;
+        underDeskGlow.visible = true;
+        underDeskGlow.intensity = dark ? 2.2 : 1.55;
         contact.visible = false;
         platform.visible = false;
-        headHalo.visible = false;
-        scan.visible = false;
-        applyRoomFade(heroFade);
-        deskLamp.setFade(heroFade);
-        deskLamp.setLit(lit, heroFade);
+        platform.scale.setScalar(1);
+        applyHaloFade(0);
+        applyScanRingFade(0);
+        applyRoomFade(1);
+        deskLamp.setFade(1);
+        deskLamp.setLit(lit, 1);
         seated = 1;
         opacity = heroFade;
+        hostAlpha = heroFade;
       } else if (stage === 'about') {
         const aboutFade = pausedAboutFade(
           aboutRect?.top ?? aboutSlot?.rect.top ?? 0,
@@ -566,33 +631,68 @@ export function createScene(host: HTMLDivElement, initialOptions: Options): Scen
         room.visible = false;
         underDeskGlow.visible = false;
         contact.visible = false;
-        scan.visible = false;
-        headHalo.visible = false;
+        applyHaloFade(0);
+        applyScanRingFade(0);
         person.brain.visible = false;
-        platform.visible = aboutFade > 0.01;
-        applyPlatformFade(aboutFade);
+        platform.visible = true;
+        platform.scale.setScalar(1);
+        applyPlatformFade(1);
         deskLamp.setFade(0);
         deskLamp.setLit(lit, 0);
         seated = 0;
         opacity = aboutFade;
+        hostAlpha = aboutFade;
       } else {
+        const contactFade = contactSceneFade(slot.rect.top, slot.rect.bottom, viewportHeight);
         room.visible = false;
         underDeskGlow.visible = false;
         contact.visible = true;
         platform.visible = false;
-        headHalo.visible = false;
-        scan.visible = false;
+        platform.scale.setScalar(1);
+        applyHaloFade(0);
+        applyScanRingFade(0);
         deskLamp.setFade(0);
         deskLamp.setLit(lit, 0);
         seated = 0;
-        opacity = 1;
+        opacity = contactFade;
+        hostAlpha = contactFade;
       }
 
-      person.scan(opacity, false);
+      person.scan(1, false);
+      setHostOpacity(hostAlpha);
       setAboutState(aboutEl, 'false', '0.0000');
+      prevComposeStage = stage;
     } else {
       place(slot, stage);
-      progress = smooth((window.scrollY - aboutDocTop + viewportHeight * 0.9) / (viewportHeight * 0.8));
+
+      const targetProgress = smooth((window.scrollY - aboutDocTop + viewportHeight * 0.9) / (viewportHeight * 0.8));
+      const targetRoomAlpha = stage === 'contact' ? 0 : heroRoomOpacity(window.scrollY, viewportHeight);
+      const targetAboutProgress = stage === 'about'
+        ? aboutScanProgress(window.scrollY, aboutDocTop, aboutRect?.height ?? viewportHeight, viewportHeight)
+        : 0;
+      const targetAboutExit = stage === 'about' && aboutRect
+        ? aboutStageExitFade(aboutRect.bottom, viewportHeight)
+        : 1;
+      const targetContactAlpha = stage === 'contact'
+        ? contactSceneFade(slot.rect.top, slot.rect.bottom, viewportHeight)
+        : 1;
+
+      const snapOnStageEdge = (stage === 'contact') !== (prevComposeStage === 'contact') || prevComposeStage === 'none';
+      const smoothScalar = (current: number, target: number) => {
+        if (delta <= 0 || snapOnStageEdge || Math.abs(target - current) > 0.65) return target;
+        const follow = 1 - Math.exp(-Math.min(delta, 0.05) * 16);
+        return current + (target - current) * follow;
+      };
+
+      dampedProgress = smoothScalar(dampedProgress, targetProgress);
+      dampedRoomAlpha = smoothScalar(dampedRoomAlpha, targetRoomAlpha);
+      dampedAboutProgress = smoothScalar(dampedAboutProgress, targetAboutProgress);
+      dampedAboutExit = smoothScalar(dampedAboutExit, targetAboutExit);
+      dampedContactAlpha = smoothScalar(dampedContactAlpha, targetContactAlpha);
+      prevComposeStage = stage;
+
+      progress = dampedProgress;
+      aboutProgress = dampedAboutProgress;
 
       if (stage !== 'contact' && heroSlot && aboutSlot) {
         place(heroSlot, 'hero');
@@ -606,29 +706,39 @@ export function createScene(host: HTMLDivElement, initialOptions: Options): Scen
 
       applySceneLighting(stage, dark, stage === 'contact' ? 0 : progress);
 
-      const roomAlpha = stage === 'contact' ? 0 : heroRoomOpacity(window.scrollY, viewportHeight);
-      room.position.y = 0;
-      room.scale.setScalar(1);
+      const roomAlpha = dampedRoomAlpha;
+      room.position.y = (1 - roomAlpha) * 0.14;
+      room.scale.setScalar(0.96 + roomAlpha * 0.04);
       room.visible = stage !== 'contact' && roomAlpha > 0.005;
       underDeskGlow.visible = stage !== 'contact' && roomAlpha > 0.15;
       underDeskGlow.intensity = (dark ? 2.2 : 1.55) * roomAlpha;
       contact.visible = stage === 'contact';
-      platform.visible = stage === 'about' && progress > 0.68;
-      applyPlatformFade(1);
+
+      const platformAlpha = stage === 'about' ? aboutAccessoryFade(progress, 0.48, 0.36) : 0;
+      platform.visible = platformAlpha > 0.005;
+      platform.scale.setScalar(0.86 + 0.14 * platformAlpha);
+      applyPlatformFade(platformAlpha);
+
       applyRoomFade(roomAlpha);
       deskLamp.setFade(roomAlpha);
       deskLamp.setLit(lit, roomAlpha);
 
       seated = stage === 'contact' ? 0 : 1 - progress;
-      headHalo.visible = stage === 'about' && progress > 0.68;
+      haloAlpha = stage === 'about' ? aboutAccessoryFade(progress, 0.56, 0.32) : 0;
+      applyHaloFade(haloAlpha);
 
-      aboutProgress = stage === 'about'
-        ? aboutScanProgress(window.scrollY, aboutDocTop, aboutRect?.height ?? viewportHeight, viewportHeight)
-        : 0;
       opacity = scanOpacity(aboutProgress, false);
       person.scan(opacity, true);
+
       scan.position.y = 0.15 + aboutProgress * 2.35;
-      scan.visible = stage === 'about' && aboutProgress > 0 && aboutProgress < 1;
+      const scanAlpha = stage === 'about' ? scanRingFade(aboutProgress) : 0;
+      applyScanRingFade(scanAlpha);
+
+      hostAlpha = stage === 'contact' ? dampedContactAlpha : stage === 'about' ? dampedAboutExit : 1;
+      if (stage === 'contact') {
+        studio.position.y -= (1 - hostAlpha) * 0.16 * studio.scale.x;
+      }
+      setHostOpacity(hostAlpha);
       setAboutState(aboutEl, String(scan.visible), aboutProgress.toFixed(4));
     }
     currentOpacity = opacity;
@@ -659,7 +769,7 @@ export function createScene(host: HTMLDivElement, initialOptions: Options): Scen
     }
     person.character.rotation.y = stage === 'contact' ? frontAngle : THREE.MathUtils.lerp(-Math.PI / 2, frontAngle, standing);
     headHalo.position.copy(person.character.position);
-    headHalo.position.y += 2.72;
+    headHalo.position.y += 2.72 + (staticMode ? 0 : (1 - haloAlpha) * 0.16);
 
     const bodyPitch = 0.10 * seated + (staticMode ? 0 : breath * 0.02 * standing);
     const bodyYaw =
@@ -679,31 +789,23 @@ export function createScene(host: HTMLDivElement, initialOptions: Options): Scen
     const headPitch =
       stage === 'contact'
         ? gazeY
-        : stage === 'about'
-          ? staticMode
-            ? 0
-            : Math.sin(time * 1.18) * 0.04
-          : 0;
+        : staticMode
+          ? 0
+          : Math.sin(time * 1.18) * 0.04 * standing;
     const headYaw =
       stage === 'contact'
         ? gazeX
-        : stage === 'about'
-          ? staticMode
-            ? 0
-            : Math.sin(time * 0.62) * 0.11
-          : staticMode
-            ? 0
-            : Math.sin(time * 0.48) * 0.09 * seated;
+        : staticMode
+          ? 0
+          : THREE.MathUtils.lerp(Math.sin(time * 0.48) * 0.09, Math.sin(time * 0.62) * 0.11, standing);
     const headRoll =
       stage === 'contact'
         ? staticMode
           ? 0
           : Math.sin(time * 0.65) * 0.025
-        : stage === 'about'
-          ? staticMode
-            ? 0
-            : Math.sin(time * 0.84) * 0.048
-          : 0;
+        : staticMode
+          ? 0
+          : Math.sin(time * 0.84) * 0.048 * standing;
     poseJoint(person.rest, person.head, headPitch, headYaw, headRoll);
 
     for (const eye of person.eyes) {
@@ -801,18 +903,19 @@ export function createScene(host: HTMLDivElement, initialOptions: Options): Scen
 
     measure();
     const visible = !document.hidden && active !== 'none';
-    const nextVis = visible ? 'visible' : 'hidden';
-    if (lastHostVisibility !== nextVis) {
-      lastHostVisibility = nextVis;
-      host.style.visibility = nextVis;
-    }
     setDatasetIfChanged('theme', options.theme);
     setDatasetIfChanged('lampLit', String(options.theme === 'light'));
 
     if (!visible) {
+      setHostOpacity(0);
+      if (lastHostVisibility !== 'hidden') {
+        lastHostVisibility = 'hidden';
+        host.style.visibility = 'hidden';
+      }
       clearLampHover();
       setHoveringCharacter(false);
       setDatasetIfChanged('stage', active);
+      prevComposeStage = active;
       previous = 0;
       dirty = false;
       if (!fromExternalTick) {
@@ -828,10 +931,20 @@ export function createScene(host: HTMLDivElement, initialOptions: Options): Scen
       previous = now;
       time += delta;
       compose(activeDelta);
+      const nextVis = currentHostAlpha > 0.002 ? 'visible' : 'hidden';
+      if (lastHostVisibility !== nextVis) {
+        lastHostVisibility = nextVis;
+        host.style.visibility = nextVis;
+      }
       draw(true);
     } else {
       previous = 0;
       compose(0);
+      const nextVis = currentHostAlpha > 0.002 ? 'visible' : 'hidden';
+      if (lastHostVisibility !== nextVis) {
+        lastHostVisibility = nextVis;
+        host.style.visibility = nextVis;
+      }
       draw(false);
     }
     dirty = false;
