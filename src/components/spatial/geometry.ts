@@ -38,10 +38,6 @@ function attachPbrMaps(mat: THREE.MeshStandardMaterial, owned: Set<THREE.Texture
   const occlusion = loadTextureOwned(owned, `${base}_ambientocclusion.webp`, repeat);
   if (roughness) mat.roughnessMap = roughness;
   if (occlusion) mat.aoMap = occlusion;
-  if (mat.metalness > 0.1) {
-    const metallic = loadTextureOwned(owned, `${base}_metallic.webp`, repeat);
-    if (metallic) mat.metalnessMap = metallic;
-  }
 }
 
 export function applyMaterialCraftMaps(mat: THREE.MeshStandardMaterial, owned: Set<THREE.Texture>) {

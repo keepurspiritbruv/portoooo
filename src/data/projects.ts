@@ -1,17 +1,12 @@
 import type { Project } from '../types'
 
 import mealifyImg from '../assets/mealify.webp'
-import junprokImg from '../assets/junprok.webp'
-import banjarasriImg from '../assets/banjarasu.webp'
-import banjarasriIG from '../assets/ssig.webp'
 import ptPupuk from '../assets/ptpupuk.webp'
-import dashboardcp from '../assets/DashboardD04.webp'
 import kurbanImg from '../assets/kurban-207.webp'
 import japanTripImg from '../assets/japan-trip.webp'
 import hariIbuImg from '../assets/DSC01975.webp'
 import nglolangImg from '../assets/DSC04629-170.webp'
 import lembahImg from '../assets/DSC04752-72.webp'
-import kknImg from '../assets/kkn-video.webp'
 import miniweatherImg from '../assets/miniweather-dashboard.webp'
 import coastalWarningImg from '../assets/coastal-early-warning.webp'
 
@@ -47,20 +42,6 @@ export const projects: Project[] = [
     featured: true,
   },
   {
-    id: 'kkn-video',
-    title: 'KKN Project Video',
-    shortDesc: 'Community service program video — Kuliah Kerja Nyata',
-    longDesc:
-      'A video project created for the KKN (Kuliah Kerja Nyata) community service program, documenting the activities, community engagement, and impact of the program. Shot and edited with a cinematic approach to highlight the meaningful contributions and experiences during the program.',
-    techStack: ['Premiere Pro', 'Cinematography', 'Video Editing', 'Content Creation'],
-    category: 'other',
-    thumbnail: kknImg,
-    images: [kknImg],
-    liveUrl: 'https://www.instagram.com/reel/DT73u7bEoGu/?utm_source=ig_web_copy_link&igsh=MzRlODBiNWFlZA==',
-    year: 2025,
-    featured: true,
-  },
-  {
     id: 'mealify',
     title: 'Mealify',
     shortDesc: 'Web application for college course — UI/UX and Front End Engineering',
@@ -74,47 +55,6 @@ export const projects: Project[] = [
     featured: true,
   },
   {
-    id: 'junprok',
-    title: 'Junior Project',
-    shortDesc: 'Programming lab project demonstrating practical coding skills',
-    longDesc:
-      'A project from my programming laboratory session, demonstrating practical coding skills and problem-solving abilities. Showcases algorithmic thinking and clean code practices.',
-    techStack: ['JavaScript', 'Problem Solving', 'Algorithms'],
-    category: 'web',
-    thumbnail: junprokImg,
-    images: [junprokImg],
-    year: 2024,
-    featured: false,
-  },
-  {
-    id: 'banjarasri-video',
-    title: 'Banjarasri Profile Video',
-    shortDesc: 'Video profile for PPK GAMAPI — vision, mission, and activities',
-    longDesc:
-      'Video-themed project to create a profile video for PPK GAMAPI, showcasing the organization\'s vision, mission, and activities. Shot and edited with cinematic techniques to capture the essence of community engagement.',
-    techStack: ['Premiere Pro', 'Cinematography', 'Video Editing'],
-    category: 'other',
-    thumbnail: banjarasriImg,
-    images: [banjarasriImg],
-    liveUrl: 'https://youtu.be/_BK65XmE5OA?si=sLIemmTmlbxFNQKA',
-    year: 2024,
-    featured: true,
-  },
-  {
-    id: 'banjarasri-instagram',
-    title: 'Instagram Reels — PPK GAMAPI',
-    shortDesc: 'Weekly recap reels for Banjarasri community Instagram',
-    longDesc:
-      'All the Weekly Recap in Reels created for the PPK GAMAPI Banjarasri Instagram account. Consistent content creation with engaging visual storytelling, motion graphics, and brand-aligned aesthetics.',
-    techStack: ['Premiere Pro', 'After Effects', 'Content Creation'],
-    category: 'other',
-    thumbnail: banjarasriIG,
-    images: [banjarasriIG],
-    liveUrl: 'https://instagram.com/ppkbanjarasri.ugm',
-    year: 2024,
-    featured: false,
-  },
-  {
     id: 'pt-pupuk',
     title: 'Kabar Pusri — News Interface',
     shortDesc: 'Responsive company news interface built during a frontend internship',
@@ -125,19 +65,6 @@ export const projects: Project[] = [
     thumbnail: ptPupuk,
     images: [ptPupuk],
     liveUrl: 'https://pusri.co.id/id/news',
-    year: 2025,
-    featured: true,
-  },
-  {
-    id: 'capstone-ultrasonic',
-    title: 'Capstone — Ultrasonic Pest Control Dashboard',
-    shortDesc: 'Web app for ultrasonic pest control monitoring (on progress)',
-    longDesc:
-      'A web application developed as a capstone project for "Pengembangan Aplikasi Web", utilizing ultrasonic waves for pest control to enhance the safety and productivity of farmers. Features a real-time dashboard for monitoring pest activity, device status, and environmental data. Currently in progress.',
-    techStack: ['React', 'TypeScript', 'Tailwind CSS', 'Chart.js', 'IoT'],
-    category: 'fullstack',
-    thumbnail: dashboardcp,
-    images: [dashboardcp],
     year: 2025,
     featured: true,
   },
