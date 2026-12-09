@@ -28,7 +28,7 @@ export const experiences: Experience[] = [
     location: 'Jl. May Zen 30118, Palembang, Sumatera Selatan',
     period: 'Jan 2025 — Feb 2025',
     description:
-      'Delivered the responsive Kabar Pusri news interface for desktop and mobile using React and Tailwind CSS, providing a consistent way to access company news and announcements. Refined cross-device UI consistency by standardizing responsive page layouts and interactive component presentation.',
+      'Delivered the responsive Kabar Pusri news interface for desktop and mobile using Vite and Tailwind CSS, providing a consistent way to access company news and announcements. Refined cross-device UI consistency by standardizing responsive page layouts and interactive component presentation.',
     type: 'professional',
   },
   {

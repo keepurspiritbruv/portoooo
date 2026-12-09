@@ -59,8 +59,8 @@ export const projects: Project[] = [
     title: 'Kabar Pusri — News Interface',
     shortDesc: 'Responsive company news interface built during a frontend internship',
     longDesc:
-      'Delivered a responsive Kabar Pusri news interface for desktop and mobile using React and Tailwind CSS. Standardized responsive page layouts and interactive component presentation for consistent cross-device use.',
-    techStack: ['React', 'Tailwind CSS'],
+      'Delivered a responsive Kabar Pusri news interface for desktop and mobile using Vite and Tailwind CSS. Standardized responsive page layouts and interactive component presentation for consistent cross-device use.',
+    techStack: ['Vite', 'Tailwind CSS'],
     category: 'web',
     thumbnail: ptPupuk,
     images: [ptPupuk],

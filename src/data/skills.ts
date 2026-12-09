@@ -3,7 +3,7 @@ import type { SkillCategory } from '../types'
 export const skillCategories: SkillCategory[] = [
   {
     category: 'Frontend Development',
-    skills: ['JavaScript', 'TypeScript', 'React', 'Next.js', 'Tailwind CSS'],
+    skills: ['JavaScript', 'TypeScript', 'React', 'Next.js', 'Vite', 'Tailwind CSS'],
   },
   {
     category: 'Backend & APIs',
